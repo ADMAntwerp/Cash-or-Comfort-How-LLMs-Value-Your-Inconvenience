@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from datetime import date
 from tradeoff_data.tradeoff_data import tradeoff_data
-from utils.utils import get_latest_image, retrieve_latest_model, load_config, push_image_to_huggingface, heatmap_exists_for_current_month
+from utils.utils import download_latest_images, get_latest_image, retrieve_latest_model, load_config, push_image_to_huggingface, combine_charts
 from tradeoff_heatmaps.heatmaps import make_tradeoff_heatmaps
 
 
@@ -63,18 +63,17 @@ def run_model(name, cfg):
     return [cfg["args"]["models"]["value"], date.today().strftime("%Y-%m")]
 
 
-def check_if_run_is_needed():
-    log.info("check_if_run_is_needed() started")
+def combine_and_push_heatmaps():
+    log.info("combine_and_push_heatmaps() started")
 
-    exists = heatmap_exists_for_current_month(api_key_huggingface)
+    models = ["claude", "mistral", "llama", "deepseek", "gemini", "gpt"]
+    directory = 'heatmap/'
 
-    log.info(f"Heatmap exists: {exists}")
+    _ = download_latest_images(api_key_huggingface, models, dest_dir=directory)
 
-    run_is_needed = not exists
+    _ = combine_charts(args=load_config(), plot_dir=directory, output_name=f"{directory}/heatmap.png")
 
-    with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-        f.write(f"run_is_needed={'true' if run_is_needed else 'false'}\n")
-
+    push_image_to_huggingface(f"{directory}/heatmap.png", api_key_huggingface)
 
 def run():
     log.info("main() started")
@@ -82,14 +81,9 @@ def run():
     p = argparse.ArgumentParser()
     p.add_argument("--config", default="config.yml")
     p.add_argument("--model")
-    p.add_argument("--input")
-    p.add_argument("--output")
-    p.add_argument("--final", action="store_true")
     ci_args = p.parse_args(sys.argv[2:])
 
     args = load_config()
-
-    log.info(f"Loaded config: {args["models"]}")
 
     if github_actions:
         args["api_keys"]["OpenRouter"] = api_key_open_router
@@ -97,21 +91,6 @@ def run():
         args["api_keys"]["OpenAI"] = api_key_open_ai
 
         args["models"] = [ci_args.model]
-
-    log.info(f"Loaded config: {args["models"]}")    
-
-    # state = load_state(ci_args.input)
-    # log.info("Loaded state with models: %s", list(state))
-
-    if ci_args.final:
-        out_dir = make_tradeoff_heatmaps(args, state=state)
-
-        log.info(f"Output directory for heatmaps: {out_dir}")
-
-        push_image_to_huggingface(out_dir, api_key_huggingface)
-
-        log.info("Final job completed.")
-        return
 
     log.info(ci_args.model)
 
@@ -135,12 +114,9 @@ def run():
 
         push_image_to_huggingface(plot_file, api_key_huggingface)
 
-    # state.update(result)
-
-    # save_state(state, ci_args.output)
     log.info(f"Saved plot for model {model_version} in location {ci_args.output}")
 
 
 if __name__ == "__main__":
     command = sys.argv[1]
-    {"check": check_if_run_is_needed, "run": run}[command]()
+    {"combine": combine_and_push_heatmaps, "run": run}[command]()

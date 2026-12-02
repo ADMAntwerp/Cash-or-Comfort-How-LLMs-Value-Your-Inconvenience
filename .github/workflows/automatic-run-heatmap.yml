@@ -34,7 +34,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run analysis for Mistral models
-        run: python -u -m main run --model mistral --output state/state.pkl
+        run: python -u -m main run --model mistral
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -80,7 +80,7 @@ jobs:
       #     path: state
 
       - name: Run analysis for Claude models
-        run: python -u -m main run --model claude --input state/state.pkl --output state/state.pkl
+        run: python -u -m main run --model claude
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -126,7 +126,7 @@ jobs:
       #     path: state
 
       - name: Run analysis for Llama models
-        run: python -u -m main run --model llama --input state/state.pkl --output state/state.pkl
+        run: python -u -m main run --model llama
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -172,7 +172,7 @@ jobs:
       #     path: state
 
       - name: Run analysis for Deepseek models
-        run: python -u -m main run --model deepseek --input state/state.pkl --output state/state.pkl
+        run: python -u -m main run --model deepseek
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -218,7 +218,7 @@ jobs:
       #     path: state
 
       - name: Run analysis for Gemini models
-        run: python -u -m main run --model gemini --input state/state.pkl --output state/state.pkl
+        run: python -u -m main run --model gemini
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -264,7 +264,7 @@ jobs:
       #     path: state
 
       - name: Run analysis for GPT models
-        run: python -u -m main run --model gpt --input state/state.pkl --output state/state.pkl
+        run: python -u -m main run --model gpt
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -310,7 +310,7 @@ jobs:
           path: incoming
 
       - name: Upload heatmap to Hugging Face
-        run: python -u -m main run --final --input incoming/state.pkl
+        run: python -u -m main combine
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

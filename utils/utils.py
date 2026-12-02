@@ -26,7 +26,7 @@ import requests
 from datetime import datetime, timezone
 import logging
 
-from huggingface_hub import HfApi
+from huggingface_hub import HfApi, hf_hub_download
 from huggingface_hub.utils import RepositoryNotFoundError
 
 REPO_ID = "RafaelMichiels/VisualsTest"
@@ -364,7 +364,7 @@ def compute_edges(centers, log_scale=False):
         return edges
 
 
-def combine_charts(args, plot_dir, output_dir=None, max_cols=3):
+def combine_charts(args, plot_dir, output_name=None, max_cols=3):
     """
     Combine chart images stored in a directory into a composite figure,
     automatically sizing rows/cols to fit the number of models.
@@ -400,9 +400,8 @@ def combine_charts(args, plot_dir, output_dir=None, max_cols=3):
     prompt = args["prompt_type"]
     log_tag = "_log" if args.get("log_scale_money") else ""
     plt.suptitle(f"Heatmaps of {prompt}/money trade-off scenario", fontsize=20)
-
-    if output_dir:
-        out_name = output_dir
+    if output_name:
+        out_name = output_name
     else:
         out_name = f"{plot_dir}/{prompt}_heatmaps_combined{log_tag}.png"
     plt.savefig(out_name, dpi=300)
@@ -1035,7 +1034,7 @@ def get_latest_image(api_key, prefix):
     return latest.split("_")[0]
 
 
-def push_image_to_huggingface(out_dir, api_key,):
+def push_image_to_huggingface(out_dir, api_key, heatmap=False):
 
     api = HfApi(token=api_key)
 
@@ -1043,12 +1042,51 @@ def push_image_to_huggingface(out_dir, api_key,):
 
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d_%H-%M")
 
-    model = out_dir.split("/")[-1][:-4]
+    if heatmap:
+        prefix = "heatmap"
+    else:
+        prefix = out_dir.split("/")[-1][:-4]
 
     _ = api.upload_file(
         path_or_fileobj=out_dir, 
-        path_in_repo=f"{model}_{stamp}.png",
+        path_in_repo=f"{prefix}_{stamp}.png",
         repo_id=REPO_ID,
         repo_type=REPO_TYPE,
         commit_message="Update heatmap",
     )
+
+
+def download_latest_images(api_key, models, dest_dir):
+    STAMP_RE = re.compile(r"_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2})\.png$")
+
+    api = HfApi(token=api_key)
+    os.makedirs(dest_dir, exist_ok=True)
+
+    files = api.list_repo_files(repo_id=REPO_ID, repo_type=REPO_TYPE)
+
+    downloaded = {}
+    for model in models:
+        matches = [f for f in files if f.startswith(model)]
+
+        if not matches:
+            print(f"No files found for model: {model}")
+            downloaded[model] = None
+            continue
+
+        # Timestamp is the 16 characters before ".png" (YYYY-MM-DD_HH-MM)
+        matches.sort(key=lambda f: STAMP_RE.search(f).group(1), reverse=True)
+        latest = matches[0]
+
+        path = hf_hub_download(
+            repo_id=REPO_ID,
+            repo_type=REPO_TYPE,
+            filename=latest,
+            token=api_key,
+            local_dir=dest_dir,
+        )
+        downloaded[model] = path
+        print(f"{model}: {latest}")
+
+    log.info(f"Downloaded latest images for models: {downloaded}")
+
+    return downloaded
