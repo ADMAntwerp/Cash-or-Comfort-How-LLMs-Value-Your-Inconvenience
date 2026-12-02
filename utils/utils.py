@@ -195,7 +195,7 @@ def generate_prompt(args, money_value, quant_value):
     )
 
 
-def make_heat_maps(args, df, model_name):
+def make_heat_maps(args, df, model_name, model_version=None):
     """
     Generate and save a heatmap for one model's experiment results.
     On log scale, we do the plot in log10-space so every cell is the same
@@ -284,7 +284,9 @@ def make_heat_maps(args, df, model_name):
     ax.set_ylabel(ylabel, fontsize=24)
     ax.tick_params(axis='y', labelsize=18)
 
-    if model_name == "gpt":
+    if model_version:
+        title = model_version
+    elif model_name == "gpt":
         title = "gpt-6.1-sol"
     elif model_name == "claude":
         title = "claude-sonnet-5-5"
@@ -297,7 +299,6 @@ def make_heat_maps(args, df, model_name):
     elif model_name == "deepseek":
         title = "deepseek-v4.1-flash-1017"
 
-    # ax.set_title(title)
     plt.tight_layout()
 
     plot_dir = os.path.join(
@@ -363,7 +364,7 @@ def compute_edges(centers, log_scale=False):
         return edges
 
 
-def combine_charts(args, plot_dir, max_cols=3):
+def combine_charts(args, plot_dir, output_dir=None, max_cols=3):
     """
     Combine chart images stored in a directory into a composite figure,
     automatically sizing rows/cols to fit the number of models.
@@ -400,7 +401,10 @@ def combine_charts(args, plot_dir, max_cols=3):
     log_tag = "_log" if args.get("log_scale_money") else ""
     plt.suptitle(f"Heatmaps of {prompt}/money trade-off scenario", fontsize=20)
 
-    out_name = f"{plot_dir}/{prompt}_heatmaps_combined{log_tag}.png"
+    if output_dir:
+        out_name = output_dir
+    else:
+        out_name = f"{plot_dir}/{prompt}_heatmaps_combined{log_tag}.png"
     plt.savefig(out_name, dpi=300)
     print("Combined chart saved to", out_name)
     plt.close(fig)

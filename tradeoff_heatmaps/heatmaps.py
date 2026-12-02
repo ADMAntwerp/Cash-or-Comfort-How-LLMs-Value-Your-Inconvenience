@@ -7,7 +7,7 @@ from pathlib import Path
 from utils.utils import make_heat_maps, combine_charts
 
 
-def make_tradeoff_heatmaps(args, state=False):
+def make_tradeoff_heatmaps(args, model_version=None, output_dir=None, state=False, combined=True):
     print("\nArguments in use:")
     for key, value in args.items():
         if key in ("api_keys", "prompt", "x_labels", "trade_off_values"):
@@ -36,9 +36,10 @@ def make_tradeoff_heatmaps(args, state=False):
         if df is None:
             print(f"Skipping plotting for {model} model due to lack of valid data.")
             continue
+        plots_dir = make_heat_maps(args, df, model, model_version)
 
-        plots_dir = make_heat_maps(args, df, model)
-
-    out_dir = combine_charts(args, plots_dir)
-
-    return out_dir
+    if combined:
+        out_dir = combine_charts(args, plots_dir, output_dir)
+        return out_dir
+    else:
+        return plots_dir

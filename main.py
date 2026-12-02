@@ -117,12 +117,16 @@ def run():
 
     model_version = retrieve_latest_model(ci_args.model, api_key_open_router)
 
-    result = tradeoff_data(args, model_name=ci_args.model, model_version=model_version, github_actions=github_actions)
+    _ = tradeoff_data(args, model_name=ci_args.model, model_version=model_version, github_actions=github_actions)
 
-    state.update(result)
+    plots_dir = make_tradeoff_heatmaps(args, model_version=model_version, combined=False)
 
-    save_state(state, ci_args.output)
-    log.info("Saved state with models: %s", list(state))
+    push_image_to_huggingface(plots_dir, api_key_huggingface)
+
+    # state.update(result)
+
+    # save_state(state, ci_args.output)
+    log.info(f"Saved plot for model {model_version} in location {ci_args.output}")
 
 
 if __name__ == "__main__":
