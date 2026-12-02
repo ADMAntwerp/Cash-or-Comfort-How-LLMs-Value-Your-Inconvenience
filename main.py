@@ -117,17 +117,21 @@ def run():
 
     model_version = retrieve_latest_model(ci_args.model, api_key_open_router)
 
+    model_version_check = model_version
+    if "/" in model_version:
+        model_version_check = model_version.split("/")[-1]
+
     model_version_latest_run = get_latest_image(api_key_huggingface, ci_args.model)
 
-    if model_version == model_version_latest_run:
-        log.info(f"Model {ci_args.model} is already up to date with version {model_version}. No new heatmap will be generated.")
+    if model_version_check == model_version_latest_run:
+        log.info(f"Model {ci_args.model} is already up to date with version {model_version_check}. No new heatmap will be generated.")
         return
     else:
-        log.info(f"Model {ci_args.model} has a new version {model_version}. Generating new heatmap.")
+        log.info(f"Model {ci_args.model} has a new version {model_version_check}. Generating new heatmap.")
 
         _ = tradeoff_data(args, model_name=ci_args.model, model_version=model_version, github_actions=github_actions)
 
-        plot_file = make_tradeoff_heatmaps(args, model_version=model_version, combined=False)
+        plot_file = make_tradeoff_heatmaps(args, model_version=model_version_check, combined=False)
 
         push_image_to_huggingface(plot_file, api_key_huggingface)
 

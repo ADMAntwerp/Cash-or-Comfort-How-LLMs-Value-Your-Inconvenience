@@ -285,8 +285,6 @@ def make_heat_maps(args, df, model_name, model_version=None):
     ax.tick_params(axis='y', labelsize=18)
 
     if model_version:
-        if "/" in model_version:
-            model_version = model_version.split("/")[-1]
         title = model_version
     elif model_name == "gpt":
         title = "gpt-6.1-sol"
