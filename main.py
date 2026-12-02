@@ -100,8 +100,8 @@ def run():
 
     log.info(f"Loaded config: {args["models"]}")    
 
-    state = load_state(ci_args.input)
-    log.info("Loaded state with models: %s", list(state))
+    # state = load_state(ci_args.input)
+    # log.info("Loaded state with models: %s", list(state))
 
     if ci_args.final:
         out_dir = make_tradeoff_heatmaps(args, state=state)
