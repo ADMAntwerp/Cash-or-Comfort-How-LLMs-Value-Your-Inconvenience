@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from datetime import date
 from tradeoff_data.tradeoff_data import tradeoff_data
-from utils.utils import retrieve_latest_model, load_config, push_image_to_huggingface, heatmap_exists_for_current_month
+from utils.utils import get_latest_image, retrieve_latest_model, load_config, push_image_to_huggingface, heatmap_exists_for_current_month
 from tradeoff_heatmaps.heatmaps import make_tradeoff_heatmaps
 
 
@@ -117,11 +117,19 @@ def run():
 
     model_version = retrieve_latest_model(ci_args.model, api_key_open_router)
 
-    _ = tradeoff_data(args, model_name=ci_args.model, model_version=model_version, github_actions=github_actions)
+    model_version_latest_run = get_latest_image(api_key_huggingface, ci_args.model)
 
-    plot_file = make_tradeoff_heatmaps(args, model_version=model_version, combined=False)
+    if model_version == model_version_latest_run:
+        log.info(f"Model {ci_args.model} is already up to date with version {model_version}. No new heatmap will be generated.")
+        return
+    else:
+        log.info(f"Model {ci_args.model} has a new version {model_version}. Generating new heatmap.")
 
-    push_image_to_huggingface(plot_file, api_key_huggingface)
+        _ = tradeoff_data(args, model_name=ci_args.model, model_version=model_version, github_actions=github_actions)
+
+        plot_file = make_tradeoff_heatmaps(args, model_version=model_version, combined=False)
+
+        push_image_to_huggingface(plot_file, api_key_huggingface)
 
     # state.update(result)
 

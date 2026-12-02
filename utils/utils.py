@@ -1019,6 +1019,24 @@ def heatmap_exists_for_current_month(api_key):
     return bool(matches)
 
 
+def get_latest_image(api_key, prefix):
+    STAMP_RE = re.compile(r"_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2})\.png$")
+
+    api = HfApi(token=api_key)
+
+    files = api.list_repo_files(repo_id=REPO_ID, repo_type=REPO_TYPE)
+    matches = [f for f in files if f.startswith(prefix) and STAMP_RE.search(f)]
+
+    if not matches:
+        return None
+
+    # Sort by the timestamp in the filename, newest first
+    matches.sort(key=lambda f: STAMP_RE.search(f).group(1), reverse=True)
+    latest = matches[0]
+
+    return latest.split("_")[0]
+
+
 def push_image_to_huggingface(out_dir, api_key,):
 
     api = HfApi(token=api_key)
@@ -1027,7 +1045,7 @@ def push_image_to_huggingface(out_dir, api_key,):
 
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d_%H-%M")
 
-    model = out_dir.split("/")[-1]
+    model = out_dir.split("/")[-1][:-4]
 
     _ = api.upload_file(
         path_or_fileobj=out_dir, 
