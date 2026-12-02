@@ -121,7 +121,7 @@ def run():
 
     plot_file = make_tradeoff_heatmaps(args, model_version=model_version, combined=False)
 
-    push_image_to_huggingface(plot_file, api_key_huggingface, model_version=model_version)
+    push_image_to_huggingface(plot_file, api_key_huggingface)
 
     # state.update(result)
 

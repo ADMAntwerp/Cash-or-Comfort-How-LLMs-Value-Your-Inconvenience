@@ -76,14 +76,14 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      - name: Save results as run artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: state-1
-          path: state/state.pkl
-          if-no-files-found: error
-          retention-days: 1
-  
+      # - name: Save results as run artifact
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: state-1
+      #     path: state/state.pkl
+      #     if-no-files-found: error
+      #     retention-days: 1
+
   claude:
     needs: mistral
     if: github.ref == 'refs/heads/feature/workflow' && needs.check.outputs.run_is_needed == 'true'
@@ -108,11 +108,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Download state from previous job
-        uses: actions/download-artifact@v4
-        with:
-          name: state-1
-          path: state
+      # - name: Download state from previous job
+      #   uses: actions/download-artifact@v4
+      #   with:
+      #     name: state-1
+      #     path: state
 
       - name: Run analysis for Claude models
         run: python -u -m main run --model claude --input state/state.pkl --output state/state.pkl
@@ -122,13 +122,13 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      - name: Save results as run artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: state-2
-          path: state/state.pkl
-          if-no-files-found: error
-          retention-days: 1
+      # - name: Save results as run artifact
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: state-2
+      #     path: state/state.pkl
+      #     if-no-files-found: error
+      #     retention-days: 1
 
   llama:
     needs: claude
@@ -154,11 +154,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Download state from previous job
-        uses: actions/download-artifact@v4
-        with:
-          name: state-2
-          path: state
+      # - name: Download state from previous job
+      #   uses: actions/download-artifact@v4
+      #   with:
+      #     name: state-2
+      #     path: state
 
       - name: Run analysis for Llama models
         run: python -u -m main run --model llama --input state/state.pkl --output state/state.pkl
@@ -168,13 +168,13 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      - name: Save results as run artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: state-3
-          path: state/state.pkl
-          if-no-files-found: error
-          retention-days: 1
+      # - name: Save results as run artifact
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: state-3
+      #     path: state/state.pkl
+      #     if-no-files-found: error
+      #     retention-days: 1
 
   deepseek:
     needs: llama
@@ -200,11 +200,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Download state from previous job
-        uses: actions/download-artifact@v4
-        with:
-          name: state-3
-          path: state
+      # - name: Download state from previous job
+      #   uses: actions/download-artifact@v4
+      #   with:
+      #     name: state-3
+      #     path: state
 
       - name: Run analysis for Deepseek models
         run: python -u -m main run --model deepseek --input state/state.pkl --output state/state.pkl
@@ -214,13 +214,13 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      - name: Save results as run artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: state-4
-          path: state/state.pkl
-          if-no-files-found: error
-          retention-days: 1
+      # - name: Save results as run artifact
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: state-4
+      #     path: state/state.pkl
+      #     if-no-files-found: error
+      #     retention-days: 1
 
   gemini:
     needs: deepseek
@@ -246,11 +246,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Download state from previous job
-        uses: actions/download-artifact@v4
-        with:
-          name: state-4
-          path: state
+      # - name: Download state from previous job
+      #   uses: actions/download-artifact@v4
+      #   with:
+      #     name: state-4
+      #     path: state
 
       - name: Run analysis for Gemini models
         run: python -u -m main run --model gemini --input state/state.pkl --output state/state.pkl
@@ -260,13 +260,13 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      - name: Save results as run artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: state-5
-          path: state/state.pkl
-          if-no-files-found: error
-          retention-days: 1
+      # - name: Save results as run artifact
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: state-5
+      #     path: state/state.pkl
+      #     if-no-files-found: error
+      #     retention-days: 1
 
   gpt:
     needs: gemini
@@ -292,11 +292,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Download state from previous job
-        uses: actions/download-artifact@v4
-        with:
-          name: state-5
-          path: state
+      # - name: Download state from previous job
+      #   uses: actions/download-artifact@v4
+      #   with:
+      #     name: state-5
+      #     path: state
 
       - name: Run analysis for GPT models
         run: python -u -m main run --model gpt --input state/state.pkl --output state/state.pkl
@@ -306,13 +306,13 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      - name: Save results as run artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: state-6
-          path: state/state.pkl
-          if-no-files-found: error
-          retention-days: 1
+      # - name: Save results as run artifact
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: state-6
+      #     path: state/state.pkl
+      #     if-no-files-found: error
+      #     retention-days: 1
 
   upload_to_huggingface:
     needs: gpt

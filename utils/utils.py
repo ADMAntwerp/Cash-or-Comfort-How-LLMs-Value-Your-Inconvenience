@@ -1019,7 +1019,7 @@ def heatmap_exists_for_current_month(api_key):
     return bool(matches)
 
 
-def push_image_to_huggingface(out_dir, api_key, model_version=None):
+def push_image_to_huggingface(out_dir, api_key,):
 
     api = HfApi(token=api_key)
 
@@ -1027,9 +1027,11 @@ def push_image_to_huggingface(out_dir, api_key, model_version=None):
 
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d_%H-%M")
 
+    model = out_dir.split("/")[-1]
+
     _ = api.upload_file(
         path_or_fileobj=out_dir, 
-        path_in_repo=f"{model_version}_{stamp}.png",
+        path_in_repo=f"{model}_{stamp}.png",
         repo_id=REPO_ID,
         repo_type=REPO_TYPE,
         commit_message="Update heatmap",
