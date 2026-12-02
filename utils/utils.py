@@ -313,7 +313,7 @@ def make_heat_maps(args, df, model_name, model_version=None):
     plt.close(fig)
 
     print(f"Saved heatmap for {model_name} to {plot_file}")
-    return plot_dir
+    return plot_dir, plot_file
 
 
 def compute_edges(centers, log_scale=False):
@@ -1019,7 +1019,7 @@ def heatmap_exists_for_current_month(api_key):
     return bool(matches)
 
 
-def push_image_to_huggingface(out_dir, api_key):
+def push_image_to_huggingface(out_dir, api_key, model_version=None):
 
     api = HfApi(token=api_key)
 
@@ -1029,7 +1029,7 @@ def push_image_to_huggingface(out_dir, api_key):
 
     _ = api.upload_file(
         path_or_fileobj=out_dir, 
-        path_in_repo=f"heatmap_{stamp}.png",
+        path_in_repo=f"{model_version}_{stamp}.png",
         repo_id=REPO_ID,
         repo_type=REPO_TYPE,
         commit_message="Update heatmap",

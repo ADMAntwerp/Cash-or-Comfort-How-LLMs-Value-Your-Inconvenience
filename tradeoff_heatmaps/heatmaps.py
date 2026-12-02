@@ -36,10 +36,10 @@ def make_tradeoff_heatmaps(args, model_version=None, output_dir=None, state=Fals
         if df is None:
             print(f"Skipping plotting for {model} model due to lack of valid data.")
             continue
-        plots_dir = make_heat_maps(args, df, model, model_version)
+        plots_dir, plot_file = make_heat_maps(args, df, model, model_version)
 
     if combined:
         out_dir = combine_charts(args, plots_dir, output_dir)
         return out_dir
     else:
-        return plots_dir
+        return plot_file

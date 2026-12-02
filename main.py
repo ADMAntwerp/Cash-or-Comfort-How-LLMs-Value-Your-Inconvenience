@@ -119,9 +119,9 @@ def run():
 
     _ = tradeoff_data(args, model_name=ci_args.model, model_version=model_version, github_actions=github_actions)
 
-    plots_dir = make_tradeoff_heatmaps(args, model_version=model_version, combined=False)
+    _, plot_file = make_tradeoff_heatmaps(args, model_version=model_version, combined=False)
 
-    push_image_to_huggingface(plots_dir, api_key_huggingface)
+    push_image_to_huggingface(plot_file, api_key_huggingface, model_version=model_version)
 
     # state.update(result)
 
