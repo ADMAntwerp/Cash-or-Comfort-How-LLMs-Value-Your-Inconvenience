@@ -2,7 +2,7 @@ name: automatic-run-heatmap
 
 on:
   schedule:
-    - cron: "50 */4 * * *"
+    - cron: "50 0 * * *"
 
   workflow_dispatch:
 
