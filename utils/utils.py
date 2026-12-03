@@ -1044,12 +1044,13 @@ def push_image_to_huggingface(out_dir, api_key, heatmap=False):
     if heatmap:
         prefix = "heatmap"
     else:
-        prefix = out_dir.split("/")[-1][:-4]
-        prefix = out_dir.split("-")[0] + "/" + prefix
+        name = out_dir.split("/")[-1][:-4]
+        folder = name.split("-")[0]
+        path_in_repo = f"{folder}/{name}_{stamp}.png"
 
     _ = api.upload_file(
         path_or_fileobj=out_dir, 
-        path_in_repo=f"{prefix}_{stamp}.png",
+        path_in_repo=path_in_repo,
         repo_id=REPO_ID,
         repo_type=REPO_TYPE,
         commit_message="Update heatmap",

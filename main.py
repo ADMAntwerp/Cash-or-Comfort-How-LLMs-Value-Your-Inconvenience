@@ -114,7 +114,7 @@ def run():
 
         push_image_to_huggingface(plot_file, api_key_huggingface)
 
-    log.info(f"Saved plot for model {model_version} in location {ci_args.output}")
+    log.info(f"Saved plot for model {model_version} with file name {plot_file}")
 
 
 if __name__ == "__main__":
