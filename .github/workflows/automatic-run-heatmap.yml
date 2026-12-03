@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     environment: production
+    outputs:
+      update: ${{ steps.analysis.outputs.update }}
 
     steps:
       - name: Check out code
@@ -34,6 +36,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run analysis for Mistral models
+        id: analysis
         run: python -u -m main run --model mistral
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
@@ -41,20 +44,14 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      # - name: Save results as run artifact
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: state-1
-      #     path: state/state.pkl
-      #     if-no-files-found: error
-      #     retention-days: 1
-
   claude:
     needs: mistral
     if: github.ref == 'refs/heads/feature/workflow'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     environment: production
+    outputs:
+      update: ${{ steps.analysis.outputs.update }}
 
     steps:
       - name: Check out code
@@ -73,13 +70,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # - name: Download state from previous job
-      #   uses: actions/download-artifact@v4
-      #   with:
-      #     name: state-1
-      #     path: state
-
       - name: Run analysis for Claude models
+        id: analysis
         run: python -u -m main run --model claude
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
@@ -87,20 +79,14 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      # - name: Save results as run artifact
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: state-2
-      #     path: state/state.pkl
-      #     if-no-files-found: error
-      #     retention-days: 1
-
   llama:
     needs: claude
     if: github.ref == 'refs/heads/feature/workflow'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     environment: production
+    outputs:
+      update: ${{ steps.analysis.outputs.update }}
 
     steps:
       - name: Check out code
@@ -119,13 +105,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # - name: Download state from previous job
-      #   uses: actions/download-artifact@v4
-      #   with:
-      #     name: state-2
-      #     path: state
-
       - name: Run analysis for Llama models
+        id: analysis
         run: python -u -m main run --model llama
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
@@ -133,20 +114,14 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      # - name: Save results as run artifact
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: state-3
-      #     path: state/state.pkl
-      #     if-no-files-found: error
-      #     retention-days: 1
-
   deepseek:
     needs: llama
     if: github.ref == 'refs/heads/feature/workflow'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     environment: production
+    outputs:
+      update: ${{ steps.analysis.outputs.update }}
 
     steps:
       - name: Check out code
@@ -165,13 +140,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # - name: Download state from previous job
-      #   uses: actions/download-artifact@v4
-      #   with:
-      #     name: state-3
-      #     path: state
-
       - name: Run analysis for Deepseek models
+        id: analysis
         run: python -u -m main run --model deepseek
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
@@ -179,20 +149,14 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      # - name: Save results as run artifact
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: state-4
-      #     path: state/state.pkl
-      #     if-no-files-found: error
-      #     retention-days: 1
-
   gemini:
     needs: deepseek
     if: github.ref == 'refs/heads/feature/workflow'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     environment: production
+    outputs:
+      update: ${{ steps.analysis.outputs.update }}
 
     steps:
       - name: Check out code
@@ -211,13 +175,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # - name: Download state from previous job
-      #   uses: actions/download-artifact@v4
-      #   with:
-      #     name: state-4
-      #     path: state
-
       - name: Run analysis for Gemini models
+        id: analysis
         run: python -u -m main run --model gemini
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
@@ -225,20 +184,14 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      # - name: Save results as run artifact
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: state-5
-      #     path: state/state.pkl
-      #     if-no-files-found: error
-      #     retention-days: 1
-
   gpt:
     needs: gemini
     if: github.ref == 'refs/heads/feature/workflow'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     environment: production
+    outputs:
+      update: ${{ steps.analysis.outputs.update }}
 
     steps:
       - name: Check out code
@@ -257,13 +210,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # - name: Download state from previous job
-      #   uses: actions/download-artifact@v4
-      #   with:
-      #     name: state-5
-      #     path: state
-
       - name: Run analysis for GPT models
+        id: analysis
         run: python -u -m main run --model gpt
         env:
           API_KEY_CLAUDE: ${{ secrets.API_KEY_CLAUDE }}
@@ -271,17 +219,15 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-      # - name: Save results as run artifact
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: state-6
-      #     path: state/state.pkl
-      #     if-no-files-found: error
-      #     retention-days: 1
-
   upload_to_huggingface:
     needs: gpt
-    if: github.ref == 'refs/heads/feature/workflow'
+    if: ${{ github.ref == 'refs/heads/feature/workflow'
+      && (needs.mistral.outputs.update == 'true'
+      || needs.claude.outputs.update == 'true'
+      || needs.llama.outputs.update == 'true'
+      || needs.deepseek.outputs.update == 'true'
+      || needs.gemini.outputs.update == 'true'
+      || needs.gpt.outputs.update == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     environment: production
@@ -302,12 +248,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-
-      # - name: Download state from previous run
-      #   uses: actions/download-artifact@v4
-      #   with:
-      #     name: state-6
-      #     path: incoming
 
       - name: Upload heatmap to Hugging Face
         run: python -u -m main combine
@@ -316,13 +256,4 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
-
-      # - name: Save visuals as run artifact
-      #   uses: actions/upload-artifact@v4
-      #   if: always()
-      #   with:
-      #     name: figure
-      #     path: output/
-      #     if-no-files-found: ignore
-      #     retention-days: 3
   

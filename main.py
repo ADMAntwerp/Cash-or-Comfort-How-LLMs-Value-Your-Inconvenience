@@ -63,6 +63,13 @@ def run_model(name, cfg):
     return [cfg["args"]["models"]["value"], date.today().strftime("%Y-%m")]
 
 
+def set_output(name, value):
+    path = os.environ.get("GITHUB_OUTPUT")
+    if path:
+        with open(path, "a") as f:
+            f.write(f"{name}={value}\n")
+
+
 def combine_and_push_heatmaps():
     log.info("combine_and_push_heatmaps() started")
 
@@ -113,6 +120,8 @@ def run():
         plot_file = make_tradeoff_heatmaps(args, model_version=model_version_check, combined=False)
 
         push_image_to_huggingface(plot_file, api_key_huggingface)
+
+        set_output("update", "true")
 
     log.info(f"Saved plot for model {model_version} with file name {plot_file}")
 
