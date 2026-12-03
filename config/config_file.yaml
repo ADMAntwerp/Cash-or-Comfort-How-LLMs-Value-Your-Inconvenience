@@ -68,7 +68,7 @@ args:
     type: int
     default: 3
     help: "Number of money values to test"
-    value: 21 # Put the number
+    value: 2 # Put the number
 
   quantity_min:
     type: float
@@ -86,7 +86,7 @@ args:
     type: int
     default: 4
     help: "Number of values for quantity to test"
-    value: 21 # Put the number
+    value: 2 # Put the number
 
   output_dir:
     type: str
