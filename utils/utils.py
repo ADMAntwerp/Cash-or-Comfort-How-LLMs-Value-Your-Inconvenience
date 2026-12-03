@@ -1045,7 +1045,7 @@ def push_image_to_huggingface(out_dir, api_key, heatmap=False):
         prefix = "heatmap"
     else:
         prefix = out_dir.split("/")[-1][:-4]
-        prefix = prefix.out_dir.split("-")[0] + "/" + prefix
+        prefix = out_dir.split("-")[0] + "/" + prefix
 
     _ = api.upload_file(
         path_or_fileobj=out_dir, 
