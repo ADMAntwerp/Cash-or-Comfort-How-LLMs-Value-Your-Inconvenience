@@ -73,7 +73,7 @@ def combine_and_push_heatmaps():
 
     _ = combine_charts(args=load_config(), plot_dir=directory, output_name=f"{directory}/heatmap.png")
 
-    push_image_to_huggingface(f"{directory}/heatmap.png", api_key_huggingface)
+    push_image_to_huggingface(f"{directory}/heatmap.png", api_key_huggingface, heatmap=True)
 
 def run():
     log.info("main() started")

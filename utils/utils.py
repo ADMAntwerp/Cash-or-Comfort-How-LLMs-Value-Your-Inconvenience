@@ -3,6 +3,7 @@ Utils for LLM trade-offs scripts. API KEYS are removed.
 """
 
 import os
+import shutil
 from googleapiclient import model
 import numpy as np
 import pandas as pd
@@ -1046,6 +1047,7 @@ def push_image_to_huggingface(out_dir, api_key, heatmap=False):
         prefix = "heatmap"
     else:
         prefix = out_dir.split("/")[-1][:-4]
+        prefix = prefix.out_dir.split("-")[0] + "/" + prefix
 
     _ = api.upload_file(
         path_or_fileobj=out_dir, 
@@ -1066,7 +1068,7 @@ def download_latest_images(api_key, models, dest_dir):
 
     downloaded = {}
     for model in models:
-        matches = [f for f in files if f.startswith(model)]
+        matches = [f for f in files if os.path.basename(f).startswith(model) and STAMP_RE.search(f)]
 
         if not matches:
             print(f"No files found for model: {model}")
@@ -1074,19 +1076,20 @@ def download_latest_images(api_key, models, dest_dir):
             continue
 
         # Timestamp is the 16 characters before ".png" (YYYY-MM-DD_HH-MM)
-        matches.sort(key=lambda f: STAMP_RE.search(f).group(1), reverse=True)
-        latest = matches[0]
+        latest = max(matches, key=lambda f: STAMP_RE.search(f).group(1))
 
-        path = hf_hub_download(
+        cached_path = hf_hub_download(
             repo_id=REPO_ID,
             repo_type=REPO_TYPE,
             filename=latest,
             token=api_key,
-            local_dir=dest_dir,
         )
-        downloaded[model] = path
+
+        flat_path = os.path.join(dest_dir, os.path.basename(latest))
+        shutil.copy(cached_path, flat_path)
+
+        downloaded[model] = flat_path
         print(f"{model}: {latest}")
 
     log.info(f"Downloaded latest images for models: {downloaded}")
-
     return downloaded
