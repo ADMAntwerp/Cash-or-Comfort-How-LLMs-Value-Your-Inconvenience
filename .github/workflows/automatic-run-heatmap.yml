@@ -219,7 +219,7 @@ jobs:
           API_KEY_OPEN_ROUTER: ${{ secrets.API_KEY_OPEN_ROUTER }}
           API_KEY_HUGGINGFACE: ${{ secrets.API_KEY_HUGGINGFACE }}
 
-  Combine heatmaps:
+  Combine_heatmaps:
     needs: gpt
     if: ${{ github.ref == 'refs/heads/feature/workflow'
       && (needs.mistral.outputs.update == 'true'
