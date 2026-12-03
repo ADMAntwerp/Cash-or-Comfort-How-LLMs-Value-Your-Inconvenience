@@ -1042,7 +1042,7 @@ def push_image_to_huggingface(out_dir, api_key, heatmap=False):
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d_%H-%M")
 
     if heatmap:
-        path_in_repo = f"{heatmap}_{stamp}.png",
+        path_in_repo = f"{heatmap}_{stamp}.png"
     else:
         name = out_dir.split("/")[-1][:-4]
         folder = name.split("-")[0]
